@@ -479,6 +479,12 @@ namespace WifiList
             _allShown = false;
             _btnToggleAll.Text = L.T("btn.showAll");
 
+            // A read that came back with an address renews the late-refresh
+            // budget. Without this the four attempts were spent once and a
+            // second network switch in the same session never got its card
+            // filled in (v1.6.3's recovery silently stopped working).
+            if (_snap.Current.Ip != null && _snap.Current.Ip.Length > 0) _lateTries = 0;
+
             _stats.Bind(_snap);
             _current.Bind(_snap);
 
@@ -650,6 +656,7 @@ namespace WifiList
             RebuildGrid();
             if (e.RowIndex < _grid.Rows.Count)
             {
+                try { _grid.CurrentCell = _grid.Rows[e.RowIndex].Cells[0]; } catch { }
                 _grid.Rows[e.RowIndex].Selected = true;
             }
         }
@@ -663,6 +670,11 @@ namespace WifiList
             WifiEntry n = row.Tag as WifiEntry;
             if (n == null) return;
 
+            // keep "selected row" and "current row" on the same entry: Selected()
+            // (toolbar delete, Delete key) reads CurrentRow, but a right click only
+            // moves the selection — that mismatch made the toolbar button act on
+            // the previously current row
+            try { _grid.CurrentCell = row.Cells[0]; } catch { }
             row.Selected = true;
 
             bool isCurrent = n.Current && _snap != null && _snap.Current.Connected;
@@ -1206,10 +1218,13 @@ namespace WifiList
 
         private void OnAdd(object sender, EventArgs e)
         {
+            if (_busy) return;
+
             using (AddWifiForm dlg = new AddWifiForm())
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
+                _busy = true;
                 this.Cursor = Cursors.WaitCursor;
                 NetshResult r = WifiCollector.AddProfile(dlg.Ssid, dlg.Auth, dlg.Enc, dlg.Key, dlg.HiddenNet, dlg.AutoMode);
                 if (r.Ok && dlg.ConnectNow)
@@ -1218,6 +1233,7 @@ namespace WifiList
                     WaitState(dlg.Ssid, true, 10000);
                 }
                 this.Cursor = Cursors.Default;
+                _busy = false;
 
                 Reload();
 
@@ -1275,9 +1291,11 @@ namespace WifiList
 
             if (!Prompt.Ask(this, L.T("dlg.deleteTitle"), msg, L.T("btn.delete"), true)) return;
 
+            _busy = true;
             this.Cursor = Cursors.WaitCursor;
             NetshResult r = WifiCollector.DeleteProfile(n.Ssid);
             this.Cursor = Cursors.Default;
+            _busy = false;
 
             Reload();
 
@@ -1410,6 +1428,7 @@ namespace WifiList
             BuildUi();
 
             _txtSearch.Text = query;
+            ApplySearchPlaceholder();
             if (_snap != null)
             {
                 _stats.Bind(_snap);
@@ -1452,14 +1471,22 @@ namespace WifiList
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        protected override void OnShown(EventArgs e)
+        /// <summary>Paints the hint text into the empty search box (EM_SETCUEBANNER).
+        /// Must be re-applied whenever the controls are rebuilt, otherwise the
+        /// placeholder is gone after a language switch.</summary>
+        private void ApplySearchPlaceholder()
         {
-            base.OnShown(e);
             try
             {
                 SendMessage(_txtSearch.Handle, 0x1501, new IntPtr(1), L.T("ph.search"));
             }
             catch { }
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            ApplySearchPlaceholder();
         }
     }
 }

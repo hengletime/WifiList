@@ -463,6 +463,10 @@ namespace WifiList
             _hostKey.Box.Text = existing.Key;
             _btnSave.Text = L.T("d.saveEdit");
 
+            // the caption is longer than "Save" / "保存" / "บันทึก", so the
+            // button has to be measured again or the last word is cut off
+            LayoutChildren();
+
             this.Invalidate();
         }
 
@@ -870,7 +874,7 @@ namespace WifiList
             try
             {
                 Clipboard.SetText(L.T("app.title") + " v" + Ui.Version + "\r\n" + HomePage +
-                    "\r\n" + Environment.OSVersion.VersionString + "  ·  .NET " + Environment.Version +
+                    "\r\n" + Ui.OsName() + "  ·  .NET " + Environment.Version +
                     "\r\n" + Environment.MachineName);
                 _btnCopy.Text = L.T("ab.copied");
             }
@@ -928,7 +932,7 @@ namespace WifiList
             Row(g, pad, w, ref y, L.T("ab.version"), "v" + Ui.Version);
             Row(g, pad, w, ref y, L.T("ab.author"), "Hengletime");
             Row(g, pad, w, ref y, L.T("ab.host"), Environment.MachineName);
-            Row(g, pad, w, ref y, L.T("ab.os"), Environment.OSVersion.VersionString);
+            Row(g, pad, w, ref y, L.T("ab.os"), Ui.OsName());
             Row(g, pad, w, ref y, L.T("ab.clr"), ".NET " + Environment.Version);
             Row(g, pad, w, ref y, L.T("ab.nets"),
                 _snap == null ? "-" : _snap.Nets.Count.ToString());

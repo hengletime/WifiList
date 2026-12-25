@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
-using Microsoft.Win32;
 
 namespace WifiList
 {
@@ -100,6 +99,10 @@ namespace WifiList
                     case '<': sb.Append("\\u003c"); break;
                     case '>': sb.Append("\\u003e"); break;
                     case '&': sb.Append("\\u0026"); break;
+                    // U+2028 / U+2029 end a line inside a JS string literal on
+                    // older engines, so an SSID holding one would break the report
+                    case '\u2028': sb.Append("\\u2028"); break;
+                    case '\u2029': sb.Append("\\u2029"); break;
                     default:
                         if (c < ' ')
                         {
@@ -122,19 +125,7 @@ namespace WifiList
 
         private static string OsName()
         {
-            try
-            {
-                object v = Registry.GetValue(
-                    @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
-                    "ProductName", null);
-                string name = v as string;
-                if (!string.IsNullOrEmpty(name))
-                {
-                    return name;
-                }
-            }
-            catch { }
-            return Environment.OSVersion.VersionString;
+            return Ui.OsName();
         }
 
         private static string BuildJson(WifiSnapshot snap)

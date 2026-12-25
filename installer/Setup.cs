@@ -27,7 +27,7 @@ namespace WifiListSetup
     {
         public const string AppName = "WifiList";
         public const string AppTitle = "WiFi 密码清单";
-        public const string AppVersion = "1.6.8";
+        public const string AppVersion = "1.6.9";
         public const string Publisher = "Commanderc";
         public const string HomePage = "https://github.com/hengletime/WifiList";
         public const string PayloadName = "WifiList.Payload.exe";
@@ -85,6 +85,10 @@ namespace WifiListSetup
 
             if (silent)
             {
+                // a silent upgrade has nobody to answer the "the app is running"
+                // prompt, so close it up front; without this the payload could not
+                // be overwritten and /S quietly returned 3
+                Installer.CloseRunning();
                 int code = uninstall ? Installer.Remove(true) : Installer.Install(Installer.DefaultDir(), true, false, true);
                 Environment.ExitCode = code;
                 return;
@@ -211,12 +215,33 @@ namespace WifiListSetup
             return any;
         }
 
+        /// <summary>
+        /// Drops trailing separators (and stray quotes from a pasted path) so the
+        /// install path stored in the registry, and the command line built for the
+        /// self-delete on uninstall, never end in a backslash: inside a quoted
+        /// argument that backslash escapes the closing quote and swallows the rest
+        /// of the command.
+        /// </summary>
+        private static string NormalizeDir(string dir)
+        {
+            if (dir == null) return "";
+            string s = dir.Trim().Trim('"');
+            while (s.Length > 3 && (s[s.Length - 1] == '\\' || s[s.Length - 1] == '/'))
+            {
+                s = s.Substring(0, s.Length - 1);
+            }
+            return s;
+        }
+
         public static int Install(string dir, bool desktop, bool launch, bool silent)
         {
             try
             {
                 byte[] payload = Program.Payload();
                 if (payload == null) return 2;
+
+                dir = NormalizeDir(dir);
+                if (dir.Length == 0) return 4;
 
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
 
@@ -290,8 +315,8 @@ namespace WifiListSetup
 
         public static int Remove(bool silent)
         {
-            string dir = InstalledDir();
-            if (dir.Length == 0) dir = DefaultDir();
+            string dir = NormalizeDir(InstalledDir());
+            if (dir.Length == 0) dir = NormalizeDir(DefaultDir());
 
             try
             {

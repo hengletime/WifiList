@@ -296,6 +296,7 @@ namespace WifiList
 
                 using (Process p = Process.Start(psi))
                 {
+                    bool timedOut = false;
                     Task<byte[]> outTask = Task.Factory.StartNew<byte[]>(
                         delegate { return ReadAll(p.StandardOutput.BaseStream); });
                     Task<byte[]> errTask = Task.Factory.StartNew<byte[]>(
@@ -303,7 +304,11 @@ namespace WifiList
 
                     if (!p.WaitForExit(30000))
                     {
+                        // netsh wedged: kill it and make sure the caller sees a
+                        // failure. Reading ExitCode after Kill() throws, and the
+                        // old fallback of "0" turned a hang into a silent success.
                         try { p.Kill(); } catch { }
+                        timedOut = true;
                     }
 
                     string text = "";
@@ -314,6 +319,11 @@ namespace WifiList
                     result.Text = text;
                     if (err.Length > 0) result.Text = result.Text + "\n" + err;
                     try { result.Code = p.ExitCode; } catch { result.Code = 0; }
+                    if (timedOut)
+                    {
+                        result.Code = -1;
+                        result.Text = L.T("w.timeout");
+                    }
                 }
             }
             catch (Exception ex)

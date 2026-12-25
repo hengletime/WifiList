@@ -89,7 +89,14 @@ namespace WifiList
             r.Version = v;
             r.Url = Field(json, "html_url");
             r.Name = Field(json, "name");
-            if (r.Url.Length == 0) r.Url = ReleasesPage;
+            // only ever hand the shell an http(s) address: the JSON comes from
+            // the network, and Process.Start would happily open a local file or
+            // a \\host\share link if the field said so
+            if (!(r.Url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                  r.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+            {
+                r.Url = ReleasesPage;
+            }
             return r;
         }
 

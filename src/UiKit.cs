@@ -1,9 +1,11 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 namespace WifiList
 {
@@ -153,7 +155,39 @@ namespace WifiList
             TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.NoPadding |
             TextFormatFlags.SingleLine;
 
-        public const string Version = "1.6.8";
+        public const string Version = "1.6.9";
+
+        /// <summary>
+        /// Friendly Windows name for the About window, the copied version block
+        /// and the HTML report. Two traps: on a manifest-less .NET 4 app
+        /// Environment.OSVersion still answers 6.2.9200.0 (Windows 8), and the
+        /// registry ProductName still says "Windows 10" on Windows 11 — only
+        /// the build number tells the two apart.
+        /// </summary>
+        public static string OsName()
+        {
+            try
+            {
+                object nameObj = Registry.GetValue(
+                    @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ProductName", null);
+                string name = nameObj as string;
+                if (!string.IsNullOrEmpty(name))
+                {
+                    object buildObj = Registry.GetValue(
+                        @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "CurrentBuildNumber", null);
+                    int build = 0;
+                    if (buildObj is string &&
+                        int.TryParse((string)buildObj, NumberStyles.Integer, CultureInfo.InvariantCulture, out build) &&
+                        build >= 22000)
+                    {
+                        name = name.Replace("Windows 10", "Windows 11");
+                    }
+                    return name;
+                }
+            }
+            catch { }
+            return Environment.OSVersion.VersionString;
+        }
 
         // ---- DPI helpers -------------------------------------------------
         // Every layout and paint constant is written in 96 dpi "design" units

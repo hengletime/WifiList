@@ -1,12 +1,12 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Build WifiList.exe v1.6.8
+title Build WifiList.exe v1.6.9
 set "LOG=%CD%\build.log"
 
 echo.
 echo   ============================================
-echo    Building WifiList.exe  v1.6.8
+echo    Building WifiList.exe  v1.6.9
 echo    native WinForms app, no installer needed
 echo   ============================================
 echo.
@@ -75,7 +75,7 @@ goto failed
 
 :done
 echo.
-echo   [OK] WifiList.exe v1.6.8 built successfully.
+echo   [OK] WifiList.exe v1.6.9 built successfully.
 echo.
 echo   From now on just double-click WifiList.exe - no rebuild needed.
 echo.

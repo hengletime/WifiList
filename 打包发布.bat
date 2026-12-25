@@ -1,8 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Package WifiList v1.6.8
-set "VER=1.6.8"
+title Package WifiList v1.6.9
+set "VER=1.6.9"
 set "LOG=%CD%\build.log"
 set "OUT=%CD%\dist"
 

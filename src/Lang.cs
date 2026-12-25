@@ -366,9 +366,12 @@ namespace WifiList
             A("w.apiConnectMissing", "没有任何无线接口保存着「{0}」。",
                 "No wireless interface holds a profile for \"{0}\".",
                 "ไม่มีอินเทอร์เฟซไร้สายใดเก็บโปรไฟล์ \"{0}\"");
-            A("w.apiConnectFail", "系统接口连接失败（{1}）。",
-                "The system API could not start the connection ({1}).",
-                "API ของระบบเริ่มการเชื่อมต่อไม่สำเร็จ ({1})");
+            A("w.apiConnectFail", "系统接口无法连接「{0}」（{1}）。",
+                "The system API could not connect to \"{0}\" ({1}).",
+                "API ของระบบเชื่อมต่อ \"{0}\" ไม่สำเร็จ ({1})");
+            A("w.timeout", "netsh 30 秒内没有响应，该命令已中止。",
+                "netsh did not respond within 30 seconds, so the command was aborted.",
+                "netsh ไม่ตอบสนองภายใน 30 วินาที คำสั่งจึงถูกยกเลิก");
             A("w.exportFail", "无法导出档案「{0}」，操作已取消。",
                 "The profile \"{0}\" could not be exported, so nothing was changed.",
                 "ส่งออกโปรไฟล์ \"{0}\" ไม่ได้ จึงยังไม่มีการเปลี่ยนแปลง");
